@@ -1,0 +1,21 @@
+<nav class="navbar">
+  <a href="/" class="nav-brand">📚 Library<span>MS</span></a>
+
+  <div class="nav-links">
+    <% if (typeof user !== 'undefined' && user) { %>
+      <% if (user.role === 'admin') { %>
+        <a href="/admin/dashboard" class="btn btn-ghost btn-sm">Dashboard</a>
+        <a href="/books/admin/add" class="btn btn-ghost btn-sm">+ Add Book</a>
+      <% } %>
+      <a href="/books" class="btn btn-ghost btn-sm">📖 Browse</a>
+      <% if (user.role === 'user') { %>
+        <a href="/books/my-borrows" class="btn btn-ghost btn-sm">My Borrows</a>
+      <% } %>
+      <span class="text-muted small" style="padding: 0 0.5rem;">Hi, <%= user.name.split(' ')[0] %></span>
+      <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+    <% } else { %>
+      <a href="/login"    class="btn btn-ghost btn-sm">Login</a>
+      <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+    <% } %>
+  </div>
+</nav>

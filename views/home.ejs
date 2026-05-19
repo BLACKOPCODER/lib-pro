@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LibraryMS — Modern Library Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 3rem 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,77,109,0.12); border: 1px solid rgba(255,77,109,0.3);
+      padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.85rem; color: var(--brand);
+      margin-bottom: 2rem; animation: fadeUp 0.6s ease;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; line-height: 1.05;
+      margin-bottom: 1.5rem; animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero p {
+      font-size: 1.2rem; color: var(--muted); max-width: 520px;
+      margin: 0 auto 2.5rem; animation: fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 5rem; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 2rem; transition: transform 0.25s, border-color 0.25s;
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(255,77,109,0.3); }
+    .feature-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .feature-card h3 { font-family: var(--font-head); margin-bottom: 0.5rem; }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .bg-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: -1;
+    }
+  </style>
+</head>
+<body>
+<%- include('./partials/navbar') %>
+
+<div class="hero">
+  <div class="bg-orb" style="width:400px;height:400px;background:rgba(123,47,190,0.18);top:-100px;left:-100px;"></div>
+  <div class="bg-orb" style="width:350px;height:350px;background:rgba(255,77,109,0.14);bottom:-80px;right:-80px;"></div>
+
+  <div class="hero-badge">✨ Industrial-grade Library Platform</div>
+  <h1>Manage Your Library<br>Like a <em>Pro</em></h1>
+  <p>A powerful, secure, and beautiful library management system built for schools, colleges, and institutions.</p>
+  <div class="hero-actions">
+    <a href="/register" class="btn btn-primary btn-lg">Get Started Free →</a>
+    <a href="/login" class="btn btn-outline btn-lg">Sign In</a>
+  </div>
+
+  <div class="container">
+    <div class="features">
+      <div class="feature-card fade-up fade-up-1">
+        <div class="feature-icon">📚</div>
+        <h3>Smart Catalog</h3>
+        <p>Search by title, author, ISBN, or category with fast full-text search powered by PostgreSQL.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-2">
+        <div class="feature-icon">🔐</div>
+        <h3>Role-Based Access</h3>
+        <p>JWT with refresh rotation, rate limiting, CSRF protection, and password strength enforcement.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-3">
+        <div class="feature-icon">📤</div>
+        <h3>Borrow & Return</h3>
+        <p>14-day borrow cycles with automatic fine calculation, overdue tracking, and fine management.</p>
+      </div>
+      <div class="feature-card fade-up fade-up-4">
+        <div class="feature-icon">📊</div>
+        <h3>Admin Analytics</h3>
+        <p>Dashboard with live stats, audit logs, top books, overdue reports, and user management.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

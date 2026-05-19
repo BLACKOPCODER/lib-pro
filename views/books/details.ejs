@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= book.title %> — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .detail-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2.5rem; margin-top: 2rem; }
+    .book-cover-detail { width: 100%; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 2/3; object-fit: cover; box-shadow: var(--shadow); }
+    .book-cover-detail-placeholder { width: 100%; aspect-ratio: 2/3; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--surface2), var(--bg3)); display: flex; align-items: center; justify-content: center; font-size: 6rem; }
+    .book-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .meta-item { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    .meta-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+    .meta-value { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; }
+    @media(max-width:700px) { .detail-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <a href="/books" class="btn btn-ghost btn-sm mt-2" style="margin-top:1.5rem; display:inline-flex;">← Back to Books</a>
+
+  <%- include('../partials/flash') %>
+
+  <div class="detail-layout">
+    <!-- Cover -->
+    <div>
+      <% if (book.coverImage) { %>
+        <img src="/uploads/<%= book.coverImage %>" alt="<%= book.title %>" class="book-cover-detail">
+      <% } else { %>
+        <div class="book-cover-detail-placeholder">📘</div>
+      <% } %>
+    </div>
+
+    <!-- Info -->
+    <div>
+      <% if (book.category) { %><span class="badge badge-purple mb-2"><%= book.category %></span><% } %>
+      <h1 class="fw-black" style="font-size:2rem; line-height:1.15; margin-bottom:0.5rem;"><%= book.title %></h1>
+      <p style="font-size:1.1rem; color:var(--muted); margin-bottom:1.5rem;">by <strong style="color:var(--text);"><%= book.author %></strong></p>
+
+      <div class="book-meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Total Copies</div>
+          <div class="meta-value"><%= book.quantity %></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Available</div>
+          <div class="meta-value <%= book.availableCopies > 0 ? 'text-success' : 'text-danger' %>"><%= book.availableCopies %></div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Borrowed</div>
+          <div class="meta-value"><%= book.totalBorrows %></div>
+        </div>
+        <% if (book.publishedYear) { %>
+          <div class="meta-item">
+            <div class="meta-label">Year</div>
+            <div class="meta-value"><%= book.publishedYear %></div>
+          </div>
+        <% } %>
+        <% if (book.isbn) { %>
+          <div class="meta-item">
+            <div class="meta-label">ISBN</div>
+            <div class="meta-value" style="font-size:0.9rem;"><%= book.isbn %></div>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (book.description) { %>
+        <p style="color:var(--muted); line-height:1.7; margin-bottom:1.5rem;"><%= book.description %></p>
+      <% } %>
+
+      <% if (book.tags && book.tags.length) { %>
+        <div class="d-flex gap-1 flex-wrap mb-3">
+          <% book.tags.forEach(tag => { %><span class="badge badge-muted"># <%= tag %></span><% }) %>
+        </div>
+      <% } %>
+
+      <!-- Actions -->
+      <div class="d-flex gap-2 flex-wrap">
+        <% if (book.pdfFile) { %>
+          <a href="/uploads/<%= book.pdfFile %>" download class="btn btn-success-solid">⬇ Download PDF</a>
+        <% } %>
+
+        <% if (userBorrow) { %>
+          <form method="POST" action="/books/return/<%= userBorrow.id %>">
+            <button class="btn btn-warning">↩ Return Book</button>
+          </form>
+          <span class="text-muted align-self-center small">
+            Due: <%= new Date(userBorrow.dueDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %>
+          </span>
+        <% } else if (book.availableCopies > 0 && user && user.role === 'user') { %>
+          <form method="POST" action="/books/<%= book.id %>/borrow">
+            <button class="btn btn-primary">📥 Borrow (14 days)</button>
+          </form>
+        <% } else if (book.availableCopies === 0) { %>
+          <button class="btn btn-ghost" disabled style="opacity:0.5; cursor:not-allowed;">Unavailable</button>
+        <% } %>
+
+        <% if (user && user.role === 'admin') { %>
+          <a href="/books/admin/edit/<%= book.id %>" class="btn btn-accent">✏ Edit</a>
+          <form method="POST" action="/books/<%= book.id %>/delete" onsubmit="return confirm('Permanently remove this book?')">
+            <button class="btn btn-danger">🗑 Delete</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

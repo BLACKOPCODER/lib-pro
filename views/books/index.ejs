@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+
+<div class="container">
+  <!-- Page Header -->
+  <div class="page-header d-flex justify-between align-center flex-wrap gap-2">
+    <div>
+      <h1 class="fw-black">📖 Book Catalog</h1>
+      <p class="text-muted mt-1"><%= total %> book<%= total !== 1 ? 's' : '' %> available</p>
+    </div>
+    <% if (user && user.role === 'admin') { %>
+      <a href="/books/admin/add" class="btn btn-primary">+ Add Book</a>
+    <% } %>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <!-- Filters Row -->
+  <div class="d-flex gap-2 flex-wrap mb-4">
+    <form method="GET" action="/books" class="d-flex gap-2 flex-wrap" style="flex:1;">
+      <div class="search-bar" style="flex:1; min-width:240px; max-width:400px;">
+        <input type="text" name="search" value="<%= search %>" class="search-input" placeholder="Search title, author, ISBN…">
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      </div>
+      <select name="category" class="form-control" style="width:auto; border-radius:50px;" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        <% categories.forEach(cat => { %>
+          <option value="<%= cat %>" <%= category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% }) %>
+      </select>
+      <% if (search || category) { %>
+        <a href="/books" class="btn btn-ghost btn-sm">Clear</a>
+      <% } %>
+    </form>
+  </div>
+
+  <!-- Books Grid -->
+  <% if (books.length === 0) { %>
+    <div style="text-align:center; padding:5rem 1rem;">
+      <div style="font-size:4rem; margin-bottom:1rem;">📭</div>
+      <h3>No books found</h3>
+      <p class="text-muted mt-1">Try adjusting your search or filters</p>
+    </div>
+  <% } else { %>
+    <div class="grid-books">
+      <% books.forEach((book, i) => {
+        const pct = book.quantity > 0 ? (book.availableCopies / book.quantity) * 100 : 0;
+        const fillClass = pct === 0 ? 'none' : pct <= 30 ? 'low' : '';
+      %>
+        <div class="book-card fade-up" style="animation-delay: <%= Math.min(i * 0.05, 0.4) %>s">
+          <% if (book.coverImage) { %>
+            <img src="/uploads/<%= book.coverImage %>" alt="<%= book.title %>" class="book-cover">
+          <% } else { %>
+            <div class="book-cover-placeholder">📘</div>
+          <% } %>
+
+          <div class="book-body">
+            <div class="book-title"><%= book.title %></div>
+            <div class="book-author">by <%= book.author %></div>
+            <% if (book.category) { %>
+              <span class="badge badge-purple" style="margin-top:0.25rem;"><%= book.category %></span>
+            <% } %>
+            <div class="copies-bar mt-2">
+              <div class="copies-fill <%= fillClass %>" style="width:<%= pct %>%"></div>
+            </div>
+          </div>
+
+          <div class="book-footer">
+            <span class="small <%= book.availableCopies > 0 ? 'text-success' : 'text-danger' %>">
+              <%= book.availableCopies > 0 ? `✓ ${book.availableCopies}/${book.quantity}` : '✗ None' %>
+            </span>
+            <a href="/books/<%= book.id %>" class="btn btn-primary btn-sm">View →</a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <!-- Pagination -->
+  <% if (totalPages > 1) { %>
+    <div class="d-flex justify-between align-center mt-4 flex-wrap gap-2">
+      <p class="text-muted small">Page <%= currentPage %> of <%= totalPages %></p>
+      <div class="pagination">
+        <% for(let p = 1; p <= totalPages; p++) { %>
+          <a href="/books?search=<%= search %>&category=<%= category %>&page=<%= p %>"
+             class="page-btn <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

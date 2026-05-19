@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Borrows — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header d-flex justify-between align-center flex-wrap gap-2">
+    <div>
+      <h1 class="fw-black">📤 Borrow Records</h1>
+      <p class="text-muted mt-1"><%= total %> total records</p>
+    </div>
+    <a href="/admin/dashboard" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <!-- Status filter -->
+  <div class="d-flex gap-2 mb-3 flex-wrap">
+    <% ['', 'Borrowed', 'Returned', 'Overdue'].forEach(s => { %>
+      <a href="/admin/borrows<%= s ? '?status=' + s : '' %>"
+         class="btn btn-sm <%= status === s ? 'btn-primary' : 'btn-ghost' %>">
+        <%= s || 'All' %>
+      </a>
+    <% }) %>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>User</th><th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!borrows.length) { %>
+          <tr><td colspan="8" class="text-muted" style="text-align:center; padding:3rem;">No records found</td></tr>
+        <% } %>
+        <% borrows.forEach(b => { %>
+          <tr>
+            <td><strong><%= b.User ? b.User.name : 'N/A' %></strong><br><span class="small text-muted"><%= b.User ? b.User.email : '' %></span></td>
+            <td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= b.Book ? b.Book.title : 'N/A' %></td>
+            <td><%= new Date(b.borrowDate).toLocaleDateString('en-IN') %></td>
+            <td><%= new Date(b.dueDate).toLocaleDateString('en-IN') %></td>
+            <td><%= b.returnDate ? new Date(b.returnDate).toLocaleDateString('en-IN') : '—' %></td>
+            <td>
+              <span class="badge <%= b.status === 'Returned' ? 'badge-success' : b.status === 'Overdue' ? 'badge-danger' : 'badge-warning' %>">
+                <%= b.status %>
+              </span>
+            </td>
+            <td>
+              <% if (parseFloat(b.fineAmount) > 0) { %>
+                <span class="<%= b.finePaid ? 'text-success' : 'text-danger' %> fw-bold">
+                  ₹<%= parseFloat(b.fineAmount).toFixed(2) %>
+                </span><br>
+                <span class="small <%= b.finePaid ? 'text-success' : 'text-muted' %>"><%= b.finePaid ? '✓ Paid' : 'Unpaid' %></span>
+              <% } else { %><span class="text-muted">—</span><% } %>
+            </td>
+            <td>
+              <% if (parseFloat(b.fineAmount) > 0 && !b.finePaid) { %>
+                <form method="POST" action="/admin/borrows/<%= b.id %>/paid">
+                  <button class="btn btn-success-solid btn-sm">Mark Paid</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (totalPages > 1) { %>
+    <div class="d-flex justify-between align-center mt-3">
+      <p class="text-muted small">Page <%= currentPage %> of <%= totalPages %></p>
+      <div class="pagination">
+        <% for(let p = 1; p <= totalPages; p++) { %>
+          <a href="/admin/borrows?status=<%= status %>&page=<%= p %>"
+             class="page-btn <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

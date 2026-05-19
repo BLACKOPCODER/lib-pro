@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Borrows — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header">
+    <h1 class="fw-black">📋 My Borrows</h1>
+    <p class="text-muted mt-1">Your full borrowing history</p>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <% const active = borrows.filter(b => b.status === 'Borrowed' || b.status === 'Overdue'); %>
+  <% const history = borrows.filter(b => b.status === 'Returned'); %>
+
+  <% if (active.length) { %>
+    <h3 class="mb-2" style="font-family:var(--font-head);">Currently Borrowed</h3>
+    <div class="table-wrap mb-4">
+      <table class="table">
+        <thead><tr><th>Book</th><th>Borrowed On</th><th>Due Date</th><th>Status</th><th>Fine</th><th></th></tr></thead>
+        <tbody>
+          <% active.forEach(b => {
+            const isOverdue = new Date() > new Date(b.dueDate) && b.status === 'Borrowed';
+          %>
+            <tr>
+              <td><strong><%= b.Book ? b.Book.title : 'N/A' %></strong><br><span class="small text-muted"><%= b.Book ? b.Book.author : '' %></span></td>
+              <td><%= new Date(b.borrowDate).toLocaleDateString('en-IN') %></td>
+              <td class="<%= isOverdue ? 'text-danger fw-bold' : '' %>"><%= new Date(b.dueDate).toLocaleDateString('en-IN') %><% if (isOverdue) { %> ⚠<% } %></td>
+              <td><span class="badge <%= isOverdue ? 'badge-danger' : 'badge-warning' %>"><%= isOverdue ? 'Overdue' : 'Borrowed' %></span></td>
+              <td><%= b.fineAmount > 0 ? '₹' + b.fineAmount : isOverdue ? 'Accumulating' : '—' %></td>
+              <td>
+                <form method="POST" action="/books/return/<%= b.id %>">
+                  <button class="btn btn-warning btn-sm">Return</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <% if (history.length) { %>
+    <h3 class="mb-2" style="font-family:var(--font-head);">History</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Book</th><th>Borrowed</th><th>Returned</th><th>Fine</th><th>Fine Status</th></tr></thead>
+        <tbody>
+          <% history.forEach(b => { %>
+            <tr>
+              <td><strong><%= b.Book ? b.Book.title : 'N/A' %></strong></td>
+              <td><%= new Date(b.borrowDate).toLocaleDateString('en-IN') %></td>
+              <td><%= b.returnDate ? new Date(b.returnDate).toLocaleDateString('en-IN') : '—' %></td>
+              <td><%= b.fineAmount > 0 ? '₹' + b.fineAmount : '—' %></td>
+              <td>
+                <% if (b.fineAmount > 0) { %>
+                  <span class="badge <%= b.finePaid ? 'badge-success' : 'badge-danger' %>">
+                    <%= b.finePaid ? '✓ Paid' : '✗ Unpaid' %>
+                  </span>
+                <% } else { %><span class="text-muted">—</span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <% if (borrows.length === 0) { %>
+    <div style="text-align:center; padding:5rem 1rem;">
+      <div style="font-size:4rem;">📭</div>
+      <h3 class="mt-2">No borrows yet</h3>
+      <p class="text-muted">Head to the catalog to borrow your first book</p>
+      <a href="/books" class="btn btn-primary mt-3">Browse Books →</a>
+    </div>
+  <% } %>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

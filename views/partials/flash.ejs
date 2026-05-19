@@ -1,0 +1,9 @@
+<% if (locals.success && success.length) { %>
+  <div class="alert alert-success">✅ <%= success[0] %></div>
+<% } %>
+<% if (locals.warning && warning.length) { %>
+  <div class="alert alert-warning">⚠️ <%= warning[0] %></div>
+<% } %>
+<% if (locals.error_msg && error_msg.length) { %>
+  <div class="alert alert-danger">❌ <%= error_msg[0] %></div>
+<% } %>

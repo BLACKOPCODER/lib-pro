@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header d-flex justify-between align-center flex-wrap gap-2">
+    <div>
+      <h1 class="fw-black">⚙️ Dashboard</h1>
+      <p class="text-muted mt-1">Library at a glance</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/books/admin/add"  class="btn btn-primary btn-sm">+ Add Book</a>
+      <a href="/admin/borrows"    class="btn btn-ghost btn-sm">Borrows</a>
+      <a href="/admin/users"      class="btn btn-ghost btn-sm">Users</a>
+      <a href="/admin/audit"      class="btn btn-ghost btn-sm">Audit Log</a>
+    </div>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <!-- Stats -->
+  <div class="grid-4 mb-4">
+    <div class="stat-card fade-up">
+      <div class="stat-icon" style="background:rgba(255,77,109,0.15);">📚</div>
+      <div class="glow" style="background:var(--brand);"></div>
+      <div class="stat-value"><%= totalBooks %></div>
+      <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card fade-up fade-up-1">
+      <div class="stat-icon" style="background:rgba(0,245,212,0.15);">👥</div>
+      <div class="glow" style="background:var(--accent2);"></div>
+      <div class="stat-value"><%= totalUsers %></div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+    <div class="stat-card fade-up fade-up-2">
+      <div class="stat-icon" style="background:rgba(255,214,10,0.15);">📤</div>
+      <div class="glow" style="background:var(--accent);"></div>
+      <div class="stat-value"><%= borrowedBooks %></div>
+      <div class="stat-label">Currently Borrowed</div>
+    </div>
+    <div class="stat-card fade-up fade-up-3">
+      <div class="stat-icon" style="background:rgba(255,68,85,0.15);">⚠️</div>
+      <div class="glow" style="background:var(--danger);"></div>
+      <div class="stat-value text-danger"><%= overdueBooks %></div>
+      <div class="stat-label">Overdue Books</div>
+    </div>
+  </div>
+
+  <!-- Fine Alert -->
+  <% if (totalFines > 0) { %>
+    <div class="alert alert-warning mb-4">
+      💰 Total outstanding fines: <strong>₹<%= parseFloat(totalFines).toFixed(2) %></strong>
+      — <a href="/admin/borrows" style="color:inherit;text-decoration:underline;">Manage →</a>
+    </div>
+  <% } %>
+
+  <div class="grid-2">
+    <!-- Recent Activity -->
+    <div>
+      <h3 class="mb-2" style="font-family:var(--font-head);">Recent Borrows</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>User</th><th>Book</th><th>Status</th></tr></thead>
+          <tbody>
+            <% if (!recentBorrows.length) { %>
+              <tr><td colspan="3" class="text-muted" style="text-align:center;padding:2rem;">No activity yet</td></tr>
+            <% } %>
+            <% recentBorrows.forEach(b => { %>
+              <tr>
+                <td><%= b.User ? b.User.name : 'N/A' %></td>
+                <td style="max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= b.Book ? b.Book.title : 'N/A' %></td>
+                <td>
+                  <span class="badge <%= b.status === 'Returned' ? 'badge-success' : b.status === 'Overdue' ? 'badge-danger' : 'badge-warning' %>">
+                    <%= b.status %>
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top Books -->
+    <div>
+      <h3 class="mb-2" style="font-family:var(--font-head);">Most Borrowed</h3>
+      <div class="panel" style="padding:0; overflow:hidden;">
+        <% if (!topBooks.length) { %>
+          <p class="text-muted" style="padding:2rem; text-align:center;">No borrow data yet</p>
+        <% } %>
+        <% topBooks.forEach((book, i) => { %>
+          <div style="padding:1rem 1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:1rem;">
+            <div style="font-family:var(--font-head); font-size:1.5rem; font-weight:800; color:var(--muted); width:28px; flex-shrink:0;">#<%= i+1 %></div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><%= book.title %></div>
+              <div class="small text-muted"><%= book.author %></div>
+            </div>
+            <span class="badge badge-accent"><%= book.totalBorrows %> borrows</span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

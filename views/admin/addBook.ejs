@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Book — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .upload-area { border: 2px dashed var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .upload-area:hover { border-color: var(--brand); }
+    .upload-area input { display: none; }
+  </style>
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container" style="max-width:760px;">
+  <div class="page-header">
+    <a href="/books" class="btn btn-ghost btn-sm mb-2">← Back</a>
+    <h1 class="fw-black">📘 Add New Book</h1>
+  </div>
+
+  <div class="panel">
+    <form method="POST" action="/books/admin/add" enctype="multipart/form-data">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="Book title" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Author *</label>
+          <input type="text" name="author" class="form-control" placeholder="Author name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ISBN</label>
+          <input type="text" name="isbn" class="form-control" placeholder="978-0-00-000000-0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input type="text" name="category" class="form-control" placeholder="e.g. Programming, Fiction">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Publisher</label>
+          <input type="text" name="publisher" class="form-control" placeholder="Publisher name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Published Year</label>
+          <input type="number" name="publishedYear" class="form-control" placeholder="2024" min="1000" max="2099">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input type="number" name="quantity" class="form-control" value="1" min="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags <span class="text-muted">(comma separated)</span></label>
+          <input type="text" name="tags" class="form-control" placeholder="algorithms, data structures">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="4" placeholder="Brief description of the book..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Cover Image</label>
+          <label class="upload-area">
+            <input type="file" name="coverImage" accept="image/*" onchange="this.parentElement.querySelector('span').textContent = this.files[0]?.name || 'Click to upload'">
+            <div style="font-size:2rem; margin-bottom:0.5rem;">🖼️</div>
+            <span class="text-muted small">Click to upload (JPG, PNG, WEBP)</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PDF File</label>
+          <label class="upload-area">
+            <input type="file" name="pdfFile" accept="application/pdf" onchange="this.parentElement.querySelector('span').textContent = this.files[0]?.name || 'Click to upload'">
+            <div style="font-size:2rem; margin-bottom:0.5rem;">📄</div>
+            <span class="text-muted small">Click to upload (PDF, max 10MB)</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg w-full">Add Book →</button>
+    </form>
+  </div>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>

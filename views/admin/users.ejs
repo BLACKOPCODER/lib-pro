@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — LibraryMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/navbar') %>
+<div class="container">
+  <div class="page-header d-flex justify-between align-center flex-wrap gap-2">
+    <div>
+      <h1 class="fw-black">👥 Users</h1>
+      <p class="text-muted mt-1"><%= users.length %> registered users</p>
+    </div>
+    <a href="/admin/dashboard" class="btn btn-ghost btn-sm">← Dashboard</a>
+  </div>
+
+  <%- include('../partials/flash') %>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Borrows</th><th>Joined</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <% if (!users.length) { %>
+          <tr><td colspan="8" class="text-muted" style="text-align:center; padding:3rem;">No users found</td></tr>
+        <% } %>
+        <% users.forEach((u, i) => { %>
+          <tr>
+            <td class="text-muted small"><%= i + 1 %></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, var(--brand), var(--accent3)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.9rem; flex-shrink:0;">
+                  <%= u.name.charAt(0).toUpperCase() %>
+                </div>
+                <strong><%= u.name %></strong>
+              </div>
+            </td>
+            <td class="text-muted"><%= u.email %></td>
+            <td>
+              <span class="badge <%= u.role === 'admin' ? 'badge-brand' : 'badge-purple' %>">
+                <%= u.role %>
+              </span>
+            </td>
+            <td><%= u.borrowCount || 0 %></td>
+            <td class="text-muted small"><%= new Date(u.createdAt).toLocaleDateString('en-IN') %></td>
+            <td>
+              <span class="badge <%= u.isActive ? 'badge-success' : 'badge-danger' %>">
+                <%= u.isActive ? 'Active' : 'Suspended' %>
+              </span>
+            </td>
+            <td>
+              <% if (u.role !== 'admin') { %>
+                <form method="POST" action="/admin/users/<%= u.id %>/toggle">
+                  <button class="btn btn-sm <%= u.isActive ? 'btn-danger' : 'btn-success-solid' %>">
+                    <%= u.isActive ? 'Suspend' : 'Activate' %>
+                  </button>
+                </form>
+              <% } else { %>
+                <span class="text-muted small">—</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div style="height:3rem;"></div>
+</body>
+</html>
